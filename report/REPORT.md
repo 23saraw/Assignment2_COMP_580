@@ -1,5 +1,7 @@
 # Assignment 2 — MinHash for Efficient Agent Trajectories
 
+**Code repository:** <https://github.com/23saraw/Assignment2_COMP_580>
+
 **Datasets evaluated (8):** `tickets`, `bugs`, `docs`, `citations` (record-based) and `hosts`, `configs`, `logs`, `revisions` (corpus-based).
 **Model:** `gemini-3.5-flash-lite` for every run, with the same prompt, `max_turns=30`, and sub-agents off. The Spartacus harness, datasets and verifiers are used unchanged.
 
