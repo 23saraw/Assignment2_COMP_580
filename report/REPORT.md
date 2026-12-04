@@ -17,13 +17,13 @@ An answer is reused **only if all three gates pass**. Otherwise the agent runs n
 
 1. **Retrieval (MinHash + LSH).** The task's free text (ticket subject and body; bug title, body and stack trace; doc title and body; raw citation string; scenario subject and body) is signed and checked against an LSH index of verified records.
 2. **Validation (exact identity fields).** The candidate must agree with the incoming task on the fields each dataset's `INSTRUCTIONS.md` says decide the answer, after normalising case, punctuation, DOI prefixes, author-name order, venue abbreviations, version series and stack-frame spelling:
-   - tickets: (product, error_code, platform)
-   - bugs: (exception class, top frame, version series)
-   - docs: (document id, status)
-   - citations: (DOI, title, authors, venue, year)
-   - corpus datasets: (scenario, kind, target)
+    - tickets: (product, error_code, platform)
+    - bugs: (exception class, top frame, version series)
+    - docs: (document id, status)
+    - citations: (DOI, title, authors, venue, year)
+    - corpus datasets: (scenario, kind, target)
 
-   Most hard negatives change exactly one of these fields while keeping almost the same text, so this gate rejects them whatever their similarity.
+    Most hard negatives change exactly one of these fields while keeping almost the same text, so this gate rejects them whatever their similarity.
 3. **Similarity threshold, calibrated from history only.** Some hard negatives keep every identity field and differ only in the prose (the "story" of a ticket). For each dataset I find the **highest MinHash similarity between two history records that have the same identity key but different verified answers** (the "conflict ceiling"). The threshold is set to `max(0.30, ceiling + 0.10)`. Nothing under `hidden/` is read.
 
 **Indexing:** the index starts from `history.jsonl`. An agent-produced answer is added (`add_verified`) **only after `verify.py` passes it**. Reused answers are never re-added.
