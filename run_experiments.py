@@ -62,11 +62,11 @@ def throttle(rpm):
     provider.complete = limited
 
 
-def select(tasks, limit, sample):
-    """All tasks, the first `limit`, or `sample` tasks evenly spaced over the stream (seq order kept)."""
-    if sample and sample < len(tasks):
-        return [tasks[round(i * (len(tasks) - 1) / (sample - 1))] for i in range(sample)] if sample > 1 else tasks[:1]
-    return tasks[:limit] if limit else tasks
+def select(tasks, sample):
+    """All tasks, or `sample` tasks evenly spaced over the stream (seq order kept)."""
+    if not sample or sample >= len(tasks):
+        return tasks
+    return [tasks[round(i * (len(tasks) - 1) / (sample - 1))] for i in range(sample)] if sample > 1 else tasks[:1]
 
 
 def load_tasks(dataset):
@@ -142,7 +142,7 @@ def run_stream(dataset, config, args):
     grade = load_grader(dataset)
     env = os.path.join(DATASETS, dataset, "env")
     reuse = policy.TaskReuse(dataset, env) if use_task else None
-    tasks = select(load_tasks(dataset), args.limit, args.sample)
+    tasks = select(load_tasks(dataset), args.sample)
     for task in tasks:
         tid = task["tid"]
         if tid in done:                       # resume: replay what the index learned
@@ -203,7 +203,6 @@ def main(argv=None):
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--out", default=os.path.join(ROOT, "results"))
     parser.add_argument("--workroot", default=os.path.join(tempfile.gettempdir(), "a2-workdirs"))
-    parser.add_argument("--limit", type=int, default=0, help="first N tasks per dataset (0 = all)")
     parser.add_argument("--sample", type=int, default=0, help="N tasks evenly spaced per dataset (0 = all)")
     parser.add_argument("--rpm", type=float, default=0, help="max model requests per minute (0 = no cap)")
     parser.add_argument("--parallel", type=int, default=8, help="streams run at once")

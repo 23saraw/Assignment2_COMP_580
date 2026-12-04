@@ -172,12 +172,12 @@ Every file in every scenario is read once, in order, through `content.py`:
 | logs | 181 | 0 | 1,375,218 | 1,375,218 | 0.0% | 0.82 |
 | revisions | 198 | 145 | 434,247 | 257,317 | 40.7% | 2.04 |
 
-Content reuse does nothing on the record-based datasets: they have no repeated large files, and the 600-character floor skips small outputs.
+Content reuse has almost nothing to fold on the record-based datasets: their tool outputs are small (the 600-character floor skips them) and rarely repeat. Live, it folded 1 output in `tickets` and none in `bugs`, `docs` or `citations`.
 
 ## 4. Discussion
 
 **Q1. When is task reuse beneficial?**
-It helps when tasks recur and the answer depends only on fields visible in the task: the same ticket filed again, the same bug reported with a new stack-trace line number, a citation pasted with different formatting, or the same question asked again about the same scenario. When an incoming task has a verified match, the *entire* agent run is skipped: 0 model requests, 0 tool calls, 0 input tokens, and about a millisecond of lookup instead of tens of seconds (3.1: 42 reused tasks, about 2 ms each, 0 wrong). Record-based datasets with many near-verbatim resubmissions (`citations`, `docs`) benefit most. In the corpus datasets a duplicate is only safe when *scenario, kind and target* all match, because the answer lives in the scenario's files rather than in the question text.
+It helps when tasks recur and the answer depends only on fields visible in the task: the same ticket filed again, the same bug reported with a new stack-trace line number, a citation pasted with different formatting, or the same question asked again about the same scenario. When an incoming task has a verified match, the *entire* agent run is skipped: 0 model requests, 0 tool calls, 0 input tokens, and about 2 ms of lookup instead of a baseline mean of 16 s (3.1: 42 reused tasks, 0 wrong). Record-based datasets with many near-verbatim resubmissions (`citations`, `docs`) benefit most. In the corpus datasets a duplicate is only safe when *scenario, kind and target* all match, because the answer lives in the scenario's files rather than in the question text.
 
 **Q2. Is high similarity sufficient for safe reuse?**
 No. In `tickets`, incoming `T-bcf21d` (*SyncVault, E-1359, **macOS***) has an estimated Jaccard of **0.73** with history `H-f5ea55` (*SyncVault, E-1359, **Android***). The text is the same template with a different platform, and the correct resolution differs. With validation off, that answer is reused and fails `verify.py`. My policy rejects it at gate 2 because `platform` differs. A harder case: `H-449df6` and `H-e5df1e` in history share product, code, platform and subject (similarity 0.62) but have different resolutions (R-20 vs R-13). One is a "network share reconnects late" story and the other a "permission prompt dismissed after OS upgrade" story. No identity field separates them, so gate 3's threshold is calibrated above exactly this kind of pair: 0.62 + 0.10 → **0.72** for `tickets`. Across the 8 datasets, the identity gate turns 136 wrong reuses into 0.
@@ -201,6 +201,7 @@ On *correctness*, both are designed to be safe: task reuse through the identity 
 ```bash
 # Spartacus cloned next to this repository (or set SPARTACUS_HOME)
 git clone https://github.com/sahiljoshi515/Spartacus ../Spartacus
+git -C ../Spartacus checkout 711db62   # harness version used for these results
 export GEMINI_API_KEY=...
 
 # live runs: 4 configs x 8 datasets, 8 evenly spaced tasks each. Resumable: rows that errored
@@ -210,7 +211,7 @@ python3 run_experiments.py --datasets tickets bugs docs citations hosts configs 
 python3 run_experiments.py --datasets tickets bugs docs citations hosts configs logs revisions \
     --configs baseline task content both --sample 8 --parallel 16 --rpm 120 --out results
 
-# free-tier key (15 requests/min): add --rpm 14.  Full task sets: drop --sample.
+# free-tier key (15 requests/min): add --rpm 14.  All incoming tasks: drop --sample.
 
 # tables + plots (offline sweeps need no API key)
 python3 analyze.py --results results --figures report/figures

@@ -81,7 +81,7 @@ def results_tables(rows, out):
               "|---|---:|---:|---:|---:|---:|---:|"]
     base = None
     for c in CONFIGS:
-        part = [r for (d, cc), rs in rows.items() if cc == c for r in rs]
+        part = [r for (_, cc), rs in rows.items() if cc == c for r in rs]
         if not part:
             continue
         s = summarise(part)
@@ -112,8 +112,7 @@ def plot_results(stats, out):
     fig.tight_layout()
     fig.savefig(os.path.join(out, "efficiency_vs_correctness.png"), dpi=150)
     # per-dataset metric bars
-    for metric, label in [("input_tokens", "input tokens"), ("tool_calls", "tool calls"),
-                          ("requests", "model requests"), ("seconds", "completion time (s)"), ("accuracy", "accuracy")]:
+    for metric, label in [("input_tokens", "input tokens"), ("tool_calls", "tool calls")]:
         fig, ax = plt.subplots(figsize=(9, 4))
         width = 0.2
         for i, c in enumerate(CONFIGS):
