@@ -213,6 +213,6 @@ python3 run_experiments.py --datasets tickets bugs docs citations hosts configs 
 # free-tier key (15 requests/min): add --rpm 14.  Full task sets: drop --sample.
 
 # tables + plots (offline sweeps need no API key)
-python3 analyze.py --results results --figures figures
+python3 analyze.py --results results --figures report/figures
 ```
 All randomness is fixed: MinHash hash functions come from seed 480 and base hashes from `blake2b`. Task order follows `seq`. The model's own sampling is the only source of run-to-run variation.

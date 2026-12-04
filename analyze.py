@@ -1,6 +1,6 @@
 """Tables and plots for the report, from results/*.jsonl plus two offline sweeps.
 
-    python3 analyze.py --results results --figures figures
+    python3 analyze.py --results results --figures report/figures
 
 Offline sweeps (no model calls):
   * threshold sweep: the task-reuse policy over each incoming stream at fixed thresholds, with and
@@ -233,7 +233,7 @@ def content_sweep(datasets, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default=os.path.join(ROOT, "results"))
-    parser.add_argument("--figures", default=os.path.join(ROOT, "figures"))
+    parser.add_argument("--figures", default=os.path.join(ROOT, "report", "figures"))
     parser.add_argument("--datasets", nargs="+", default=["tickets", "bugs", "docs", "citations",
                                                           "hosts", "configs", "logs", "revisions"])
     args = parser.parse_args()
